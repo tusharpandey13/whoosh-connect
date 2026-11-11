@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Hardened-runtime entitlements for the bundled app (issue #5).
+
+     These are the minimum a PyInstaller bundle of this project needs:
+
+       bluetooth   - CoreBluetooth access, or the puck link never opens.
+       network     - the OBC server listens on TCP and replies to mDNS.
+       allow-jit / allow-unsigned-executable-memory
+                   - the Python runtime's own code paths. Without these the
+                     bundle is killed by the kernel on first launch, with a
+                     crash report and no UI, which looks exactly like a bug.
+
+     Run `codesign -d --entitlements - <app>` after signing to confirm all of
+     them survived. Every entitlement kept here widens the attack surface, so do
+     not add one without a reason that fails without it. -->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.device.bluetooth</key>
+	<true/>
+	<key>com.apple.security.network.server</key>
+	<true/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+	<key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+	<true/>
+</dict>
+</plist>
