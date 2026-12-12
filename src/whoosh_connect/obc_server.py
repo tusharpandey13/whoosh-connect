@@ -114,6 +114,7 @@ class ObcServer:
         buf = b""
         try:
             while data := await reader.read(1024):
+                log.debug("<- %s", data.hex())
                 msgs, buf = obc.split_messages(buf + data)
                 for m in msgs:
                     if m[0] == obc.MSG_APP_INFO:
