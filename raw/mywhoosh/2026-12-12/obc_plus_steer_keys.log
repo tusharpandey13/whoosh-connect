@@ -1,0 +1,39 @@
+# Same, with steer_keys next to the OBC sink: steering + shifting confirmed by the rider.
+18:58:24 Clicks connected (left puck 2D7E, battery 70 %). Press right shift to test
+18:58:29 app connected from ('192.168.1.3', 55307)
+18:58:30 MyWhoosh connected (app mywhoosh v5.7.0, supports: 01 02 03 10 11 12 13 14 15 16 17 18 19 40)
+19:25:43 STEER_LEFT ▲
+19:25:43 -> 011801
+19:25:44 MyWhoosh not frontmost; dropped STEER_LEFT
+19:25:44 -> 011800
+19:25:46 STEER_RIGHT ▲
+19:25:46 -> 011901
+19:25:46 MyWhoosh not frontmost; dropped STEER_RIGHT
+19:25:46 -> 011900
+19:26:46 STEER_RIGHT ▲
+19:26:46 -> 011901
+19:26:47 -> 011900
+19:26:47 STEER_LEFT ▲
+19:26:47 -> 011801
+19:26:48 -> 011800
+19:27:23 SHIFT_DOWN ▲
+19:27:23 -> 010201
+19:27:24 -> 010200
+19:27:38 STEER_LEFT ▲
+19:27:38 -> 011801
+19:27:38 -> 011800
+19:27:53 STEER_LEFT ▲
+19:27:53 -> 011801
+19:27:54 -> 011800
+19:27:57 UP ▲
+19:27:57 -> 011001
+19:27:58 -> 011000
+19:27:58 STEER_RIGHT ▲
+19:27:58 -> 011901
+19:27:59 -> 011900
+19:28:00 UP ▲
+19:28:00 -> 011001
+19:28:00 -> 011000
+19:28:00 DOWN ▲
+19:28:00 -> 011101
+19:28:03 -> 011100

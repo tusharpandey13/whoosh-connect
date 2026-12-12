@@ -11,7 +11,7 @@ import time
 from . import dlock, messages
 from .ble import BluetoothUnavailable, ClickLink
 from .capture import CaptureWriter, replay
-from .keyboard import KeyboardSink
+from .keyboard import KeyboardSink, steer_keys
 from .mapping import ConfigError, load_map
 from .obc_server import DEFAULT_PORT, AlreadyRunning, ObcServer, ObcSink, PortsBusy
 from .pipeline import Pipeline, PrintSink
@@ -84,22 +84,22 @@ async def preflight(store, ps=zwift_running, clock=time.time, sleep=asyncio.slee
         log.debug("no recent unlock recorded; buttons will be press-gated (~50 s windows)")
 
 
-async def _make_sink(kind: str, port: int):
+async def _make_sinks(kind: str, port: int) -> list:
     if kind == "print":
-        return PrintSink()
+        return [PrintSink()]
     if kind == "keyboard":
-        return KeyboardSink()
+        return [KeyboardSink()]
     server = ObcServer(port=port)
     await server.start()
     log.info(WAIT_MSG)
-    return ObcSink(server)
+    # MyWhoosh 6.4 ignores OBC steering; held A/D keys do steer. OBC first: shifts never wait.
+    return [ObcSink(server), steer_keys()]
 
 
 async def _run(args) -> int:
     m = load_map(_config_path(args.config))
     await preflight(StateStore())
-    sink = await _make_sink(args.sink, args.port)
-    pipeline = Pipeline(m, [sink])
+    pipeline = Pipeline(m, await _make_sinks(args.sink, args.port))
     cap = CaptureWriter(args.capture) if args.capture else None
     link = ClickLink(pipeline.on_frame, pipeline.on_link, capture=cap,
                      reset_enabled=getattr(args, "reset", False))
@@ -259,7 +259,7 @@ async def _dlock(args) -> int:
 
 
 async def _replay(args) -> int:
-    pipeline = Pipeline(load_map(args.config), [await _make_sink(args.sink, args.port)])
+    pipeline = Pipeline(load_map(args.config), await _make_sinks(args.sink, args.port))
     try:
         await replay(args.file, pipeline, args.device, args.speed)
     finally:

@@ -34,6 +34,10 @@ CONFIG = Message("Your whoosh-connect settings file has a mistake. Fix or delete
 ASLEEP = Message("Gears asleep - tap + or - once.")
 MOVE_TO_APPS = Message("Move whoosh-connect to your Applications folder first, then turn on "
                        "Start at login.")
+KEYS_SETTINGS_URL = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+KEYS_DENIED = Message("Steering needs permission to press keys. Open System Settings and allow "
+                      "whoosh-connect (or your terminal) under Privacy & Security > Accessibility.",
+                      KEYS_SETTINGS_URL)
 UNKNOWN = Message("Something went wrong. Use Copy diagnostics in the menu and send it to us.")
 
 BY_CODE = {3: BT_OFF, 4: PORTS, 6: RUNNING, 2: CONFIG}  # 5 (dlock) is not rider-facing
