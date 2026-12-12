@@ -182,12 +182,16 @@ class ObcSink:
         self._warned: set[int] = set()
 
     async def send(self, changes):
+        changes = [(a, d) for a, d in changes if a.obc is not None]  # keyboard-only actions
+        if not changes:
+            return
         for a, _ in changes:
             if a.obc not in self._warned and not self.server.supports(a.obc):
                 self._warned.add(a.obc)
                 log.warning("MyWhoosh may ignore %s", a.name)
-        self.server.broadcast(obc.encode_button_state([(a.obc, d) for a, d in changes]))
-        log.debug("-> %s", obc.encode_button_state([(a.obc, d) for a, d in changes]).hex())
+        data = obc.encode_button_state([(a.obc, d) for a, d in changes])
+        self.server.broadcast(data)
+        log.debug("-> %s", data.hex())
 
     async def status(self, battery, connected):
         self.server.set_status(battery, connected)

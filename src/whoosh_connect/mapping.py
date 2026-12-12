@@ -16,16 +16,22 @@ class ConfigError(Exception):
 @dataclass(frozen=True)
 class Action:
     name: str
-    obc: int
+    obc: int | None  # None: keyboard only (no OpenBikeControl id)
     key: str | None = None  # keyboard key
     hold: bool = False  # keyboard: key down/up instead of a tap
 
 
 _KEYS = {"SHIFT_UP": ("k", False), "SHIFT_DOWN": ("i", False),
          "STEER_LEFT": ("a", True), "STEER_RIGHT": ("d", True)}
+# MyWhoosh emotes: keys 1-7 (Peace, Wave, Fist Bump, Dab, Elbow Flick, Toast, Thumbs up).
+# OBC has no emote id; in MyWhoosh 6.4 keys are the only route (notes/bikecontrol-protocols.md §4).
+KEY_ONLY = {f"EMOTE_{n}": str(n) for n in range(1, 8)}
+ACTIONS = [*obc.IDS, *KEY_ONLY]
 
 
 def action(name: str) -> Action:
+    if name in KEY_ONLY:
+        return Action(name, None, KEY_ONLY[name])
     key, hold = _KEYS.get(name, (None, False))
     return Action(name, obc.IDS[name], key, hold)
 
@@ -59,10 +65,10 @@ def load_map(path: str | Path | None) -> dict[Button, Action]:
         btn = Button[bname]
         if aname == "NONE":
             m.pop(btn, None)
-        elif aname in obc.IDS:
+        elif aname in ACTIONS:
             m[btn] = action(aname)
         else:
-            raise ConfigError(f"unknown action {aname!r} for {bname}; valid: NONE, {', '.join(obc.IDS)}")
+            raise ConfigError(f"unknown action {aname!r} for {bname}; valid: NONE, {', '.join(ACTIONS)}")
     return m
 
 

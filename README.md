@@ -187,6 +187,18 @@ Z       = "NONE"          # disable a button
 Available actions: `SHIFT_UP SHIFT_DOWN GEAR_SET UP DOWN LEFT RIGHT SELECT BACK
 MENU HOME STEER_LEFT STEER_RIGHT CAMERA HUD`, or `NONE`.
 
+MyWhoosh 6.4 ignores everything there except the shifts and steering. What it
+does take from spare buttons is **emotes**, sent as number keys (MyWhoosh must
+be in front, Accessibility allowed): `EMOTE_1` Peace, `EMOTE_2` Wave,
+`EMOTE_3` Fist Bump, `EMOTE_4` Dab, `EMOTE_5` Elbow Flick, `EMOTE_6` Toast,
+`EMOTE_7` Thumbs up. For example:
+
+```toml
+[map]
+A = "EMOTE_2"   # wave
+Y = "EMOTE_7"   # thumbs up
+```
+
 ## 🔬 How it works
 
 1. **Talk to the pucks.** The Click v2 speaks a simple Bluetooth protocol: one

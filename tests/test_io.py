@@ -151,7 +151,7 @@ async def test_k1_k2_tap_and_hold():
     sink, calls = kb()
     await sink.send([(action("SHIFT_UP"), True)])
     assert len(calls) == 1 and calls[0][0][:2] == ["osascript", "-e"]
-    assert calls[0][0][2].endswith('keystroke "k"')
+    assert calls[0][0][2].split("\n")[1:4] == ['key down "k"', "delay 0.05", 'key up "k"']  # held 50 ms
     await sink.send([(action("SHIFT_UP"), False)])
     assert len(calls) == 1
     await sink.send([(action("STEER_LEFT"), True), (action("STEER_LEFT"), False)])
@@ -389,3 +389,29 @@ async def test_run_sinks_obc_then_steer_keys(monkeypatch):
     sinks = await cli._make_sinks("obc", 0)
     assert isinstance(sinks[0], ObcSink) and isinstance(sinks[1], KeyboardSink)
     assert sinks[1]._only(action("STEER_LEFT")) and not sinks[1]._only(action("SHIFT_UP"))
+
+
+async def test_emote_is_keyboard_only(tmp_path):
+    from whoosh_connect.keyboard import steer_keys
+    from whoosh_connect.mapping import load_map
+    from whoosh_connect.zwift import Button
+    cfg = tmp_path / "c.toml"
+    cfg.write_text('[map]\nA = "EMOTE_2"\n')
+    wave = load_map(cfg)[Button.A]
+    assert wave.obc is None and wave.key == "2"
+    calls = []
+    sink = steer_keys(runner=lambda argv, **k: calls.append(argv), frontmost=lambda: "MyWhoosh")
+    await sink.send([(wave, True), (wave, False)])
+    assert len(calls) == 1 and 'key down "2"' in calls[0][2]
+
+    sent = []
+    obc_sink = ObcSink(types_ns(broadcast=sent.append, supports=lambda b: True))
+    await obc_sink.send([(wave, True)])
+    assert sent == []  # no OBC id: nothing on the wire
+    await obc_sink.send([(wave, True), (action("SHIFT_UP"), True)])
+    assert sent == [bytes([1, 1, 1])]
+
+
+def types_ns(**kw):
+    import types
+    return types.SimpleNamespace(**kw)

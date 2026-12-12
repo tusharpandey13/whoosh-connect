@@ -1,8 +1,9 @@
 """macOS key injection via osascript.
 
-Two uses: the whole output with ``run --sink keyboard``, and steering next to
-OpenBikeControl (``steer_keys``). MyWhoosh 6.4 acts on OBC shift ids only and
-ignores OBC steer/nav/camera ids, but it steers on held A/D keys (12-Dec-2026).
+Two uses: the whole output with ``run --sink keyboard``, and steering plus
+keyboard-only actions (emotes) next to OpenBikeControl (``steer_keys``).
+MyWhoosh 6.4 acts on OBC shift ids only and ignores OBC steer/nav/camera ids,
+but it steers on held A/D keys and emotes on 1-7 (12-Dec-2026).
 """
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ import subprocess
 from . import messages
 
 log = logging.getLogger(__name__)
+TAP_S = 0.05
 _FRONT = 'tell application "System Events" to get name of first application process whose frontmost is true'
 
 
@@ -50,8 +52,13 @@ class KeyboardSink:
             if down and "mywhoosh" not in self._frontmost().lower():
                 log.warning("MyWhoosh not frontmost; dropped %s", a.name)
                 continue
-            verb = "keystroke" if not a.hold else ("key down" if down else "key up")
-            self._press(f'tell application "System Events" to {verb} "{a.key}"')
+            if a.hold:
+                verb = "key down" if down else "key up"
+                self._press(f'tell application "System Events" to {verb} "{a.key}"')
+            else:
+                # held 50 ms: MyWhoosh reads keys once per frame and misses an instant keystroke
+                self._press(f'tell application "System Events"\nkey down "{a.key}"\n'
+                            f'delay {TAP_S}\nkey up "{a.key}"\nend tell')
 
     async def send(self, changes):
         # osascript takes ~100 ms; off the event loop so OBC frames and pings are not held up.
@@ -66,5 +73,5 @@ class KeyboardSink:
 
 
 def steer_keys(**kw) -> KeyboardSink:
-    """Held-key steering (A/D) to run next to the OBC sink."""
-    return KeyboardSink(only=lambda a: a.hold, **kw)
+    """Next to the OBC sink: held-key steering (A/D) and keyboard-only actions (emotes)."""
+    return KeyboardSink(only=lambda a: a.hold or a.obc is None, **kw)
