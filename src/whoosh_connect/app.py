@@ -17,6 +17,7 @@ from . import macos, messages
 from .asleep import Event, SleepWatch
 from .ble import BluetoothUnavailable, ClickLink
 from .mapping import ConfigError, load_map
+from .keyboard import steer_keys
 from .obc_server import DEFAULT_PORT, AlreadyRunning, ObcServer, ObcSink, PortsBusy
 from .pipeline import Pipeline
 from .state import default_config_path, zwift_running
@@ -88,7 +89,8 @@ class Bridge:
         self.model.clear_error()
         if not await self._start_server() or self._stopping:
             return
-        self.pipeline = Pipeline(mapping, [ObcSink(self.server)])
+        # MyWhoosh 6.4 ignores OBC steering; held A/D keys do steer (keyboard.py)
+        self.pipeline = Pipeline(mapping, [ObcSink(self.server), steer_keys()])
         self._tasks = [asyncio.create_task(self._poll()), asyncio.create_task(self._tick())]
         await self._link_loop()
 

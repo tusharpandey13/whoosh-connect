@@ -66,3 +66,8 @@ def test_check_subcommand(monkeypatch):
 
 def test_version_is_known():
     assert bundle.version() != "unknown"  # editable install carries metadata; the spec copies it
+
+
+def test_plist_explains_keystrokes():
+    from whoosh_connect.bundle import info_plist
+    assert "steer" in info_plist("1", "12.0")["NSAppleEventsUsageDescription"]

@@ -9,14 +9,14 @@
   <a href="https://github.com/tusharpandey13/whoosh-connect/blob/main/LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-8A2BE2"></a>
   <a href="#"><img alt="python" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white"></a>
   <a href="#"><img alt="platform" src="https://img.shields.io/badge/platform-macOS-000000?logo=apple&logoColor=white"></a>
-  <a href="#"><img alt="tested with" src="https://img.shields.io/badge/tested%20with-MyWhoosh%205.7-00B2A9"></a>
+  <a href="#"><img alt="tested with" src="https://img.shields.io/badge/tested%20with-MyWhoosh%206.4-00B2A9"></a>
 </p>
 
 See https://tusharpandey.com/blogs/whoosh-connect/
 
-> Right **`+`** shifts up, left **`−`** shifts down, and the rest of the buttons
-> steer, navigate menus, and switch camera — through a small program that turns
-> your Click pucks into an OpenBikeControl device MyWhoosh already understands.
+> Right **`+`** shifts up, left **`−`** shifts down, and ◀ ▶ steer — through a
+> small program that turns your Click pucks into an OpenBikeControl device
+> MyWhoosh already understands.
 
 ```mermaid
 flowchart LR
@@ -122,12 +122,21 @@ No configuration needed. The mapping below is the default.
 |:-----:|:------:|--------|
 | **right** | `+` | **Gear up** |
 | **left**  | `−` | **Gear down** |
-| left  | ◀ ▶ | Steer left / right (hold) |
-| left  | ▲ ▼ | Navigate up / down |
-| right | A | Select |
-| right | B | Back |
-| right | Y | Camera view |
-| right | Z | Menu |
+| left  | ◀ ▶ | Steer left / right (hold) — sent as held **A** / **D** keys |
+| left  | ▲ ▼ | Navigate up / down ¹ |
+| right | A | Select ¹ |
+| right | B | Back ¹ |
+| right | Y | Camera view ¹ |
+| right | Z | Menu ¹ |
+
+¹ Sent over OpenBikeControl, but **MyWhoosh 6.4 ignores them** (it only acts on
+the shift buttons there). Measured 12-Dec-2026.
+
+**Steering** goes to MyWhoosh as keystrokes, because MyWhoosh ignores
+OpenBikeControl steering but steers on held A/D. So steering needs two things:
+MyWhoosh must be the front window, and the first time macOS asks, allow
+keystroke control under System Settings → Privacy & Security → **Accessibility**
+(for whoosh-connect, or for your terminal if you run it from one).
 
 One tap = one gear. Gears move **during a ride** (not on the connection screen),
 and MyWhoosh still needs a virtual-shifting-capable trainer paired for the gear
@@ -139,6 +148,8 @@ number to change.
 |---|---|---|
 | `Press a Click button to wake it` (repeats) | the puck sleeps until touched | press a button on the puck |
 | buttons print, the game ignores them | MyWhoosh isn't attached yet | connection screen → **OpenBikeControl** → **whoosh-connect** |
+| `Steering needs permission to press keys…` | macOS blocked the A/D keystrokes | System Settings → Privacy & Security → **Accessibility** → allow whoosh-connect (or your terminal) |
+| `MyWhoosh not frontmost; dropped STEER_…` | another window was in front | click the MyWhoosh window, steer again |
 | `no app connected; dropping …` | same, seen from the bridge | as above |
 | everything stops after ~1 minute | the puck's own idle timeout | press a button — each press buys ~50 s |
 | `Click is awake but quiet (ff 03 seen)` | informational, not an error | keep riding; press if you want more |

@@ -354,3 +354,38 @@ def test_log_path_matches_launchd(tmp_path, monkeypatch):
     # the location scripts/install_launchd.sh and `make ride-bg` already write to (#3, #10)
     assert state.default_log_path() == tmp_path / "Library" / "Logs" / "whoosh-connect" / "ride.log"
     assert state.config_dir() == tmp_path / "Library" / "Application Support" / "whoosh-connect"
+
+
+async def test_steer_keys_only_hold_actions():
+    # MyWhoosh 6.4: OBC carries shifts, keys carry steering; a shift must not also be keyed
+    from whoosh_connect.keyboard import steer_keys
+    calls = []
+    sink = steer_keys(runner=lambda argv, **k: calls.append(argv), frontmost=lambda: "MyWhoosh Indoor Cycling App")
+    await sink.send([(action("SHIFT_UP"), True), (action("CAMERA"), True)])
+    assert calls == []
+    await sink.send([(action("STEER_RIGHT"), True)])
+    await sink.send([(action("STEER_RIGHT"), False)])
+    assert [c[2].rsplit(" to ", 1)[1] for c in calls] == ['key down "d"', 'key up "d"']
+
+
+async def test_keys_denied_warns_once(caplog):
+    import types
+    from whoosh_connect import messages
+    from whoosh_connect.keyboard import steer_keys
+    denied = types.SimpleNamespace(returncode=1, stdout="", stderr="osascript is not allowed to send keystrokes")
+    sink = steer_keys(runner=lambda argv, **k: denied, frontmost=lambda: "MyWhoosh")
+    for _ in range(3):
+        await sink.send([(action("STEER_LEFT"), True), (action("STEER_LEFT"), False)])
+    assert caplog.text.count(messages.KEYS_DENIED.text) == 1
+
+
+async def test_run_sinks_obc_then_steer_keys(monkeypatch):
+    from whoosh_connect import cli
+    from whoosh_connect.keyboard import KeyboardSink
+
+    async def fake_start(self):
+        return self.port
+    monkeypatch.setattr(cli.ObcServer, "start", fake_start)
+    sinks = await cli._make_sinks("obc", 0)
+    assert isinstance(sinks[0], ObcSink) and isinstance(sinks[1], KeyboardSink)
+    assert sinks[1]._only(action("STEER_LEFT")) and not sinks[1]._only(action("SHIFT_UP"))

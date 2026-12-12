@@ -16,6 +16,8 @@ def version() -> str:
 
 BT_WHY = ("whoosh-connect listens to your Zwift Click shifters over Bluetooth and passes the "
           "presses to MyWhoosh.")
+KEYS_WHY = ("whoosh-connect steers in MyWhoosh by pressing A and D for you while you hold the "
+            "Click's left and right buttons.")
 
 
 def info_plist(version: str, min_macos: str) -> dict:
@@ -31,6 +33,8 @@ def info_plist(version: str, min_macos: str) -> dict:
         # Without these macOS kills CoreBluetooth silently in a bundle (issue #4).
         "NSBluetoothAlwaysUsageDescription": BT_WHY,
         "NSBluetoothPeripheralUsageDescription": BT_WHY,
+        # Steering keystrokes go through System Events (keyboard.py); macOS asks with this text.
+        "NSAppleEventsUsageDescription": KEYS_WHY,
     }
 
 
